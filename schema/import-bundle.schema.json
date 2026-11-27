@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "discussion",
+            "web_article",
+            "social_post",
+            "ai_answer",
+            "personal"
+          ]
+        },
+        "raw_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "raw_ref",
+        "title",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "parent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "known",
+              "unidentified"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "type",
+          "domain",
+          "aliases",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "page_periods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "page_from": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "page_to": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "year": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "month": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "page_from",
+          "page_to",
+          "year",
+          "month"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "review",
+              "interview",
+              "location",
+              "content"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "experience",
+              "quote",
+              "knowledge",
+              "data"
+            ]
+          },
+          "batch_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page_from": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page_to": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "original_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "edited_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "edit_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "period_year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "subject",
+          "section",
+          "kind",
+          "batch_label",
+          "page_from",
+          "page_to",
+          "original_text",
+          "edited_text",
+          "edit_note",
+          "period_year",
+          "location",
+          "tags"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {}
+    },
+    "articles": {
+      "type": "array",
+      "items": {}
+    },
+    "media": {
+      "type": "array",
+      "items": {}
+    }
+  },
+  "required": [
+    "schema_version",
+    "source",
+    "domains",
+    "subjects",
+    "page_periods",
+    "entries",
+    "links",
+    "articles",
+    "media"
+  ],
+  "additionalProperties": false
+}

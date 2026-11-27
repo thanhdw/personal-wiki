@@ -1,0 +1,60 @@
+# personal-wiki
+
+Ứng dụng web chạy trên máy cá nhân để lưu và tra cứu ghi chép, kinh nghiệm và kiến thức. Dữ liệu được đưa vào qua các gói nhập (bundle JSON) theo schema `schema/import-bundle.schema.json`.
+
+Công nghệ: Next.js 16 (App Router), PostgreSQL 17 chạy trong Docker, Drizzle ORM, shadcn/ui.
+
+## Cài đặt lần đầu
+
+Cần có Node 24 và Docker Desktop.
+
+```bash
+npm install
+cp .env.example .env
+npm run db:up            # khởi động Postgres ở cổng 5433 (chỉ nghe trên 127.0.0.1)
+npm run db:migrate       # tạo bảng trong database kb
+npm run db:migrate:test  # tạo bảng trong database kb_test để chạy test
+```
+
+## Nhập dữ liệu
+
+Một gói nhập chứa toàn bộ một nguồn: nguồn, lĩnh vực, chủ thể, các mục. Nhập lại cùng một gói không sinh mục trùng.
+
+```bash
+npm run kb:import -- bundles/my-notes.json --dry-run   # xem số mục sẽ thêm hoặc cập nhật
+npm run kb:import -- bundles/my-notes.json             # nhập thật
+npm run kb:schema                                      # xuất lại JSON schema của gói nhập
+```
+
+`original_text` chỉ được ghi một lần, lúc thêm mục. Các lần nhập sau chỉ cập nhật `edited_text`, `edit_note`, năm và chủ thể.
+
+## Chạy ứng dụng
+
+```bash
+npm run dev      # http://localhost:3000
+npm test         # test với database kb_test
+npm run build    # kiểm tra build và type
+```
+
+| Đường dẫn | Nội dung |
+|-----------|----------|
+| `/` | Ô tìm kiếm, các lĩnh vực, 20 mục mới nhất |
+| `/search?q=&domain=&section=&year=` | Tìm không dấu, theo tên gọi khác, lọc theo lĩnh vực, phần, năm |
+| `/domains/<slug>` | Danh sách chủ thể, sắp theo số mục hoặc theo tên |
+| `/subjects/<slug>` | Một chủ thể: tên gọi khác, địa điểm, các tab Review, Phỏng vấn, Nội dung |
+| `/api/search?q=` | JSON gợi ý cho ô tìm kiếm |
+
+## Sao lưu và dựng lại
+
+```bash
+mkdir -p backup
+docker compose exec -T db pg_dump -U kb kb > backup/kb.sql
+```
+
+Nếu mất database, chạy lại `db:migrate` rồi `kb:import` với gói mới nhất của từng nguồn.
+
+## Lưu ý
+
+- Test chạy bằng `node:test` qua `tsx`, không dùng Vitest, vì chính sách Application Control của Windows có thể chặn file native của rolldown mà Vitest cần.
+- `cacheComponents` đang bật. Các trang đọc database nằm trong `<Suspense>` ở `src/app/layout.tsx`, nên mỗi request đều đọc dữ liệu mới.
+- Mật khẩu Postgres `kb` chỉ dùng trên máy cá nhân. Trước khi tự host, đổi mật khẩu trong `docker-compose.yml` và `.env`.
