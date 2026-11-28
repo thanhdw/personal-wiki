@@ -1,6 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { highlightSnippet } from "@/lib/highlight";
+import { highlightSnippet, type SnippetSegment } from "@/lib/highlight";
 
 export type SearchFilters = { domain?: string; section?: string; year?: number; subjectType?: string };
 
@@ -11,7 +11,7 @@ export type SearchHit = {
   section: string;
   periodYear: number | null;
   batchLabel: string;
-  snippet: string;
+  snippet: SnippetSegment[];
 };
 
 export type SubjectMatch = { slug: string; name: string; type: string; entryCount: number };
@@ -43,7 +43,9 @@ export async function searchSubjects(db: Db, q: string, limit = 10): Promise<Sub
   return rows.map((r) => ({ slug: r.slug, name: r.name, type: r.type, entryCount: r.entry_count }));
 }
 
-export async function searchEntries(db: Db, q: string, filters: SearchFilters, limit = 50): Promise<SearchHit[]> {
+export const ENTRY_SEARCH_LIMIT = 50;
+
+export async function searchEntries(db: Db, q: string, filters: SearchFilters, limit = ENTRY_SEARCH_LIMIT): Promise<SearchHit[]> {
   const query = q.trim();
   if (!query) return [];
   const rows = await db.execute<{

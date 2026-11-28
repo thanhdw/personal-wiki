@@ -16,7 +16,7 @@ export default async function HomePage() {
     <div className="space-y-8">
       <section className="space-y-3 py-4">
         <h1 className="text-2xl font-semibold">{t("app.name")}</h1>
-        <SearchBox placeholder={t("search.placeholder")} large />
+        <SearchBox label={t("search.label")} placeholder={t("search.placeholder")} inputClassName="h-12 text-base md:text-base" />
       </section>
 
       <section className="space-y-3">

@@ -26,5 +26,17 @@
   "section.interview": "Phỏng vấn",
   "section.location": "Địa điểm",
   "section.content": "Nội dung",
-  "theme.toggle": "Đổi sáng/tối"
+  "theme.toggle": "Đổi sáng/tối",
+  "search.label": "Tìm kiếm",
+  "search.hitCount": "đoạn trích",
+  "filter.domain": "Lĩnh vực",
+  "filter.section": "Phần",
+  "filter.year": "Năm",
+  "error.title": "Không tải được trang",
+  "error.description": "Có lỗi khi đọc dữ liệu. Kiểm tra database đang chạy rồi thử lại.",
+  "error.retry": "Thử lại",
+  "notFound.title": "Không tìm thấy trang",
+  "notFound.description": "Đường dẫn không tồn tại hoặc mục đã bị xoá.",
+  "notFound.home": "Về trang chủ",
+  "loading.label": "Đang tải"
 }

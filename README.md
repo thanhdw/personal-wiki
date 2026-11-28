@@ -56,5 +56,5 @@ Nếu mất database, chạy lại `db:migrate` rồi `kb:import` với gói m�
 ## Lưu ý
 
 - Test chạy bằng `node:test` qua `tsx`, không dùng Vitest, vì chính sách Application Control của Windows có thể chặn file native của rolldown mà Vitest cần.
-- `cacheComponents` đang bật. Các trang đọc database nằm trong `<Suspense>` ở `src/app/layout.tsx`, nên mỗi request đều đọc dữ liệu mới.
+- `cacheComponents` đang bật. Mỗi route đọc database có `loading.tsx` riêng, nên mỗi request đều đọc dữ liệu mới. Thêm route đọc database thì thêm `loading.tsx` cho route đó.
 - Mật khẩu Postgres `kb` chỉ dùng trên máy cá nhân. Trước khi tự host, đổi mật khẩu trong `docker-compose.yml` và `.env`.

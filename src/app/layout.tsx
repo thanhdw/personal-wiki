@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ThemeProvider } from "next-themes";
 import { SearchBox } from "@/components/search-box";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -24,13 +23,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
             <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2">
               <Link href="/" className="shrink-0 font-semibold">{t("app.name")}</Link>
-              <div className="flex-1"><SearchBox placeholder={t("search.placeholder")} /></div>
+              <div className="flex-1"><SearchBox label={t("search.label")} placeholder={t("search.placeholder")} /></div>
               <ThemeToggle label={t("theme.toggle")} />
             </div>
           </header>
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-            {/* Why: cacheComponents is on; pages read the database per request, so they stream inside Suspense. */}
-            <Suspense fallback={<p className="text-muted-foreground">…</p>}>{children}</Suspense>
+            {/* Why: cacheComponents is on; each data segment has loading.tsx so its page streams behind a skeleton. */}
+            {children}
           </main>
         </ThemeProvider>
       </body>

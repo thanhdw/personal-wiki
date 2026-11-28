@@ -13,9 +13,9 @@ type Props = {
 export default async function DomainPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const sort = (await searchParams).sort === "name" ? "name" : "entries";
-  const domain = (await listDomains(db)).find((d) => d.slug === slug);
+  const [domains, subjects] = await Promise.all([listDomains(db), listSubjects(db, slug, sort)]);
+  const domain = domains.find((d) => d.slug === slug);
   if (!domain) notFound();
-  const subjects = await listSubjects(db, slug, sort);
   const tabClass = (active: boolean) =>
     `rounded-md px-3 py-1 text-sm ${active ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`;
 

@@ -14,7 +14,7 @@ after(closeTestDb);
 test("searchEntries matches unaccented text", async () => {
   const hits = await searchEntries(testDb, "luong", {});
   assert.deepEqual(hits.map((h) => h.subjectSlug), ["acme-software"]);
-  assert.match(hits[0].snippet, /<mark>lương<\/mark>/);
+  assert.deepEqual(hits[0].snippet.filter((s) => s.isMatch).map((s) => s.text), ["lương"]);
 });
 
 test("searchSubjects finds a subject by alias", async () => {

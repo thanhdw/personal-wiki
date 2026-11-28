@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Snippet } from "@/components/snippet";
 import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/db/client";
 import { listDomains, listYears } from "@/db/queries/browse";
-import { type SearchHit, searchEntries, searchSubjects } from "@/db/queries/search";
+import { ENTRY_SEARCH_LIMIT, type SearchHit, searchEntries, searchSubjects } from "@/db/queries/search";
 import { sections } from "@/import/bundle-schema";
 import { t } from "@/lib/messages";
 
@@ -24,10 +25,10 @@ function groupBySubject(hits: SearchHit[]) {
 
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const q = single(params.q);
+  const q = single(params.q).trim();
   const filters = { domain: single(params.domain), section: single(params.section), year: single(params.year) };
 
-  const [domains, years, subjects, hits] = await Promise.all([
+  const [domains, years, subjects, fetchedHits] = await Promise.all([
     listDomains(db),
     listYears(db),
     searchSubjects(db, q),
@@ -35,8 +36,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       domain: filters.domain || undefined,
       section: filters.section || undefined,
       year: Number(filters.year) || undefined,
-    }),
+    }, ENTRY_SEARCH_LIMIT + 1),
   ]);
+  // Why: one extra row tells whether more matches exist than the page shows.
+  const hasMore = fetchedHits.length > ENTRY_SEARCH_LIMIT;
+  const hits = fetchedHits.slice(0, ENTRY_SEARCH_LIMIT);
   const selectClass = "h-8 rounded-lg border bg-background px-2 text-sm";
 
   return (
@@ -45,15 +49,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
       <form className="flex flex-wrap gap-2" action="/search">
         <input type="hidden" name="q" value={q} />
-        <select name="domain" defaultValue={filters.domain} className={selectClass}>
+        <label className="sr-only" htmlFor="filter-domain">{t("filter.domain")}</label>
+        <select id="filter-domain" name="domain" defaultValue={filters.domain} className={selectClass}>
           <option value="">{t("filter.allDomains")}</option>
           {domains.filter((d) => d.parentSlug).map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
         </select>
-        <select name="section" defaultValue={filters.section} className={selectClass}>
+        <label className="sr-only" htmlFor="filter-section">{t("filter.section")}</label>
+        <select id="filter-section" name="section" defaultValue={filters.section} className={selectClass}>
           <option value="">{t("filter.allSections")}</option>
           {sections.map((s) => <option key={s} value={s}>{t(`section.${s}`)}</option>)}
         </select>
-        <select name="year" defaultValue={filters.year} className={selectClass}>
+        <label className="sr-only" htmlFor="filter-year">{t("filter.year")}</label>
+        <select id="filter-year" name="year" defaultValue={filters.year} className={selectClass}>
           <option value="">{t("filter.allYears")}</option>
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
@@ -77,8 +84,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
       {q && (
         <section className="space-y-4">
-          <h2 className="text-sm font-medium text-muted-foreground">{t("search.hits")} ({hits.length})</h2>
-          {hits.length === 0 && <p className="text-muted-foreground">{t("search.empty")}</p>}
+          <h2 className="text-sm font-medium text-muted-foreground">{t("search.hits")}</h2>
+          <p role="status" className="text-sm text-muted-foreground">
+            {hits.length === 0 ? t("search.empty") : `${hits.length}${hasMore ? "+" : ""} ${t("search.hitCount")}`}
+          </p>
           {groupBySubject(hits).map(([slug, group]) => (
             <div key={slug} className="space-y-2">
               <Link href={`/subjects/${slug}`} className="font-medium hover:underline">{group.name}</Link>
@@ -90,9 +99,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                       {hit.periodYear && <Badge variant="outline">{hit.periodYear}</Badge>}
                       <span>{hit.batchLabel}</span>
                     </div>
-                    {/* Why: snippet is HTML-escaped by highlightSnippet; only <mark> tags are added. */}
-                    <p className="whitespace-pre-line text-sm [&_mark]:rounded [&_mark]:bg-yellow-200 [&_mark]:px-0.5 dark:[&_mark]:bg-yellow-700 dark:[&_mark]:text-foreground"
-                      dangerouslySetInnerHTML={{ __html: hit.snippet }} />
+                    <Snippet segments={hit.snippet} />
                   </CardContent>
                 </Card>
               ))}
