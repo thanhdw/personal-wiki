@@ -91,7 +91,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           <p role="status" className="text-sm text-muted-foreground">
             {hits.length === 0 ? t("search.empty") : `${hits.length}${hasMore ? "+" : ""} ${t("search.hitCount")}`}
           </p>
-          <Pagination path="/search" params={{ q, ...filters }} page={page} hasNext={hasMore} />
           {groupBySubject(hits).map(([slug, group]) => (
             <div key={slug} className="space-y-2">
               <Link href={`/subjects/${slug}`} className="font-medium hover:underline">{group.name}</Link>
@@ -109,6 +108,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
               ))}
             </div>
           ))}
+          <Pagination path="/search" params={{ q, ...filters }} page={page} hasNext={hasMore} />
         </section>
       )}
     </div>
