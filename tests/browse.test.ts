@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { getSubject, latestEntries, listDomains, listSubjects, listYears } from "@/db/queries/browse";
+import { getSubject, latestEntries, listDomains, listImportRuns, listSubjects, listYears, relatedSubjects } from "@/db/queries/browse";
 import { importBundle } from "@/import/import-bundle";
 import { closeTestDb, resetDatabase, testDb } from "./db-helpers";
 import { sampleBundle } from "./fixtures";
@@ -50,4 +50,16 @@ test("latestEntries returns entries from the newest pages", async () => {
 
 test("listYears returns distinct entry years newest first", async () => {
   assert.deepEqual(await listYears(testDb), [2026, 2022]);
+});
+
+test("relatedSubjects lists known subjects of the same domain by entry count, without the subject itself", async () => {
+  const related = await relatedSubjects(testDb, "globex");
+  assert.deepEqual(related, [{ slug: "acme-software", name: "Acme Software", entryCount: 3 }]);
+});
+
+test("listImportRuns returns runs newest first with their stats", async () => {
+  await importBundle(testDb, sampleBundle(), { dryRun: false, bundleFile: "again.json" });
+  const runs = await listImportRuns(testDb);
+  assert.deepEqual(runs.map((r) => r.bundleFile), ["again.json", "t.json"]);
+  assert.equal(runs[0].stats?.entriesInserted, 0);
 });

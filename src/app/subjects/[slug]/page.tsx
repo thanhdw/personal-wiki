@@ -4,7 +4,7 @@ import { EntryCard } from "@/components/entry-card";
 import { Pagination } from "@/components/pagination";
 import { Badge } from "@/components/ui/badge";
 import { db } from "@/db/client";
-import { getSubject } from "@/db/queries/browse";
+import { getSubject, relatedSubjects } from "@/db/queries/browse";
 import { t } from "@/lib/messages";
 import { pageHref, paginate, parsePage } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ const single = (value: string | string[] | undefined) => (Array.isArray(value) ?
 
 export default async function SubjectPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: SearchParams }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const subject = await getSubject(db, slug);
+  const [subject, related] = await Promise.all([getSubject(db, slug), relatedSubjects(db, slug)]);
   if (!subject) notFound();
 
   const path = `/subjects/${slug}`;
@@ -31,7 +31,8 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
   const entryPage = activeTab && paginate(activeTab.entries, parsePage(single(query.page)), ENTRIES_PER_PAGE);
 
   return (
-    <div className="space-y-5">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_15rem]">
+    <div className="min-w-0 space-y-5">
       <div className="space-y-2">
         <Link href={`/domains/${subject.domain.slug}`} className="text-sm text-primary hover:underline">
           {subject.domain.name}
@@ -82,6 +83,22 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
             hasNext={entryPage.page < entryPage.pageCount}
           />
         </div>
+      )}
+    </div>
+      {related.length > 0 && (
+        <aside className="space-y-3">
+          <h2 className="text-lg font-semibold">{t("subject.related")}</h2>
+          <ul>
+            {related.map((r) => (
+              <li key={r.slug}>
+                <Link href={`/subjects/${r.slug}`} className="flex justify-between gap-3 border-b py-2.5 text-sm hover:text-primary">
+                  <span>{r.name}</span>
+                  <span className="text-muted-foreground">{r.entryCount}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
       )}
     </div>
   );
