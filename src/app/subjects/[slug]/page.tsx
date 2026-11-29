@@ -1,23 +1,34 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EntryCard } from "@/components/entry-card";
+import { Pagination } from "@/components/pagination";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { db } from "@/db/client";
 import { getSubject } from "@/db/queries/browse";
 import { t } from "@/lib/messages";
+import { pageHref, paginate, parsePage } from "@/lib/pagination";
+import { cn } from "@/lib/utils";
 
 const TAB_SECTIONS = ["review", "interview", "content"] as const;
+const ENTRIES_PER_PAGE = 20;
 
-export default async function SubjectPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+const single = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
+
+export default async function SubjectPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: SearchParams }) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const subject = await getSubject(db, slug);
   if (!subject) notFound();
 
+  const path = `/subjects/${slug}`;
   const locations = subject.entries.filter((e) => e.section === "location");
   const tabs = TAB_SECTIONS
     .map((section) => ({ section, entries: subject.entries.filter((e) => e.section === section) }))
     .filter((tab) => tab.entries.length > 0);
+  // Why: an unknown or empty ?tab= falls back to the first tab that has entries.
+  const activeTab = tabs.find((tab) => tab.section === single(query.tab)) ?? tabs[0];
+  const entryPage = activeTab && paginate(activeTab.entries, parsePage(single(query.page)), ENTRIES_PER_PAGE);
 
   return (
     <div className="space-y-5">
@@ -40,23 +51,37 @@ export default async function SubjectPage({ params }: { params: Promise<{ slug: 
         )}
       </div>
 
-      {tabs.length === 0 ? (
+      {!activeTab || !entryPage ? (
         <p className="text-muted-foreground">{t("subject.noEntries")}</p>
       ) : (
-        <Tabs defaultValue={tabs[0].section}>
-          <TabsList>
-            {tabs.map((tab) => (
-              <TabsTrigger key={tab.section} value={tab.section}>
-                {t(`section.${tab.section}`)} ({tab.entries.length})
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {tabs.map((tab) => (
-            <TabsContent key={tab.section} value={tab.section} className="space-y-3 pt-2">
-              {tab.entries.map((e) => <EntryCard key={e.id} {...e} section={undefined} />)}
-            </TabsContent>
-          ))}
-        </Tabs>
+        <div className="space-y-3">
+          <nav aria-label={t("subject.sections")} className="flex flex-wrap gap-1 border-b">
+            {tabs.map((tab) => {
+              const isActive = tab.section === activeTab.section;
+              return (
+                <Link
+                  key={tab.section}
+                  href={pageHref(path, { tab: tab.section === tabs[0].section ? "" : tab.section }, 1)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "-mb-px border-b-2 px-3 py-2 text-sm",
+                    isActive ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {t(`section.${tab.section}`)} ({tab.entries.length})
+                </Link>
+              );
+            })}
+          </nav>
+          {entryPage.items.map((e) => <EntryCard key={e.id} {...e} section={undefined} />)}
+          <Pagination
+            path={path}
+            params={{ tab: activeTab.section === tabs[0].section ? "" : activeTab.section }}
+            page={entryPage.page}
+            pageCount={entryPage.pageCount}
+            hasNext={entryPage.page < entryPage.pageCount}
+          />
+        </div>
       )}
     </div>
   );

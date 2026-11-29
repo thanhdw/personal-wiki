@@ -21,6 +21,7 @@
   "subject.edited": "đã biên tập",
   "subject.showOriginal": "xem bản gốc",
   "subject.noEntries": "Chưa có mục nào.",
+  "subject.sections": "Các phần",
   "status.unidentified": "chưa xác định",
   "section.review": "Review",
   "section.interview": "Phỏng vấn",
@@ -38,5 +39,9 @@
   "notFound.title": "Không tìm thấy trang",
   "notFound.description": "Đường dẫn không tồn tại hoặc mục đã bị xoá.",
   "notFound.home": "Về trang chủ",
-  "loading.label": "Đang tải"
+  "loading.label": "Đang tải",
+  "pagination.label": "Phân trang",
+  "pagination.previous": "Trang trước",
+  "pagination.next": "Trang sau",
+  "pagination.page": "Trang"
 }

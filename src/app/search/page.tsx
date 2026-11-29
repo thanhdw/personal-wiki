@@ -8,6 +8,8 @@ import { listDomains, listYears } from "@/db/queries/browse";
 import { ENTRY_SEARCH_LIMIT, type SearchHit, searchEntries, searchSubjects } from "@/db/queries/search";
 import { sections } from "@/import/bundle-schema";
 import { t } from "@/lib/messages";
+import { parsePage } from "@/lib/pagination";
+import { Pagination } from "@/components/pagination";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -27,6 +29,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const params = await searchParams;
   const q = single(params.q).trim();
   const filters = { domain: single(params.domain), section: single(params.section), year: single(params.year) };
+  const page = parsePage(single(params.page));
 
   const [domains, years, subjects, fetchedHits] = await Promise.all([
     listDomains(db),
@@ -36,7 +39,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       domain: filters.domain || undefined,
       section: filters.section || undefined,
       year: Number(filters.year) || undefined,
-    }, ENTRY_SEARCH_LIMIT + 1),
+    }, { limit: ENTRY_SEARCH_LIMIT + 1, offset: (page - 1) * ENTRY_SEARCH_LIMIT }),
   ]);
   // Why: one extra row tells whether more matches exist than the page shows.
   const hasMore = fetchedHits.length > ENTRY_SEARCH_LIMIT;
@@ -88,6 +91,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           <p role="status" className="text-sm text-muted-foreground">
             {hits.length === 0 ? t("search.empty") : `${hits.length}${hasMore ? "+" : ""} ${t("search.hitCount")}`}
           </p>
+          <Pagination path="/search" params={{ q, ...filters }} page={page} hasNext={hasMore} />
           {groupBySubject(hits).map(([slug, group]) => (
             <div key={slug} className="space-y-2">
               <Link href={`/subjects/${slug}`} className="font-medium hover:underline">{group.name}</Link>
