@@ -31,7 +31,7 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
   const entryPage = activeTab && paginate(activeTab.entries, parsePage(single(query.page)), ENTRIES_PER_PAGE);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_15rem]">
+    <div className={cn("grid gap-10", related.length > 0 && "lg:grid-cols-[minmax(0,1fr)_15rem]")}>
     <div className="min-w-0 space-y-5">
       <div className="space-y-2">
         <Link href={`/domains/${subject.domain.slug}`} className="text-sm text-primary hover:underline">

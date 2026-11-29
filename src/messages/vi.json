@@ -39,6 +39,8 @@
   "theme.toggle": "Đổi sáng/tối",
   "search.label": "Tìm kiếm",
   "search.hitCount": "đoạn trích",
+  "search.pastEnd": "Trang này đã quá số kết quả tìm được.",
+  "search.firstPage": "Về trang 1",
   "filter.domain": "Lĩnh vực",
   "filter.section": "Phần",
   "filter.year": "Năm",

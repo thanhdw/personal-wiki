@@ -39,9 +39,10 @@ npm run build    # kiểm tra build và type
 | Đường dẫn | Nội dung |
 |-----------|----------|
 | `/` | Ô tìm kiếm, các lĩnh vực, 20 mục mới nhất |
-| `/search?q=&domain=&section=&year=` | Tìm không dấu, theo tên gọi khác, lọc theo lĩnh vực, phần, năm |
+| `/search?q=&domain=&section=&year=&page=` | Tìm không dấu, theo tên gọi khác, lọc theo lĩnh vực, phần, năm; 50 kết quả mỗi trang, chủ thể khớp tên đứng trước |
 | `/domains/<slug>` | Danh sách chủ thể, sắp theo số mục hoặc theo tên |
-| `/subjects/<slug>` | Một chủ thể: tên gọi khác, địa điểm, các tab Review, Phỏng vấn, Nội dung |
+| `/subjects/<slug>?tab=&page=` | Một chủ thể: tên gọi khác, địa điểm, các tab Review, Phỏng vấn, Nội dung (20 mục mỗi trang), chủ thể liên quan cùng lĩnh vực |
+| `/admin/imports` | Lịch sử các lần nhập: gói nhập, số mục mới, cập nhật, số chủ thể |
 | `/api/search?q=` | JSON gợi ý cho ô tìm kiếm |
 
 ## Sao lưu và dựng lại

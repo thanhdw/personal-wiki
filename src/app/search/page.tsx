@@ -8,7 +8,7 @@ import { listDomains, listYears } from "@/db/queries/browse";
 import { ENTRY_SEARCH_LIMIT, type SearchHit, searchEntries, searchSubjects } from "@/db/queries/search";
 import { sections } from "@/import/bundle-schema";
 import { t } from "@/lib/messages";
-import { parsePage } from "@/lib/pagination";
+import { pageHref, parsePage } from "@/lib/pagination";
 import { Pagination } from "@/components/pagination";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -23,6 +23,14 @@ function groupBySubject(hits: SearchHit[]) {
     groups.set(hit.subjectSlug, group);
   }
   return [...groups];
+}
+
+/** Rule: the total is unknown, so later pages show the position of the window, not a count. */
+function hitSummary(hitCount: number, page: number, hasMore: boolean) {
+  if (hitCount === 0) return page > 1 ? t("search.pastEnd") : t("search.empty");
+  if (page === 1 && !hasMore) return `${hitCount} ${t("search.hitCount")}`;
+  const from = (page - 1) * ENTRY_SEARCH_LIMIT + 1;
+  return `${t("search.hits")} ${from}–${from + hitCount - 1}`;
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
@@ -89,8 +97,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         <section className="space-y-4">
           <h2 className="text-sm font-medium text-muted-foreground">{t("search.hits")}</h2>
           <p role="status" className="text-sm text-muted-foreground">
-            {hits.length === 0 ? t("search.empty") : `${hits.length}${hasMore ? "+" : ""} ${t("search.hitCount")}`}
+            {hitSummary(hits.length, page, hasMore)}
           </p>
+          {hits.length === 0 && page > 1 && (
+            <Link href={pageHref("/search", { q, ...filters }, 1)} className="text-sm text-primary hover:underline">
+              {t("search.firstPage")}
+            </Link>
+          )}
           {groupBySubject(hits).map(([slug, group]) => (
             <div key={slug} className="space-y-2">
               <Link href={`/subjects/${slug}`} className="font-medium hover:underline">{group.name}</Link>
@@ -108,7 +121,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
               ))}
             </div>
           ))}
-          <Pagination path="/search" params={{ q, ...filters }} page={page} hasNext={hasMore} />
+          {hits.length > 0 && <Pagination path="/search" params={{ q, ...filters }} page={page} hasNext={hasMore} />}
         </section>
       )}
     </div>

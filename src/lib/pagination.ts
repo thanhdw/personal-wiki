@@ -1,9 +1,12 @@
 export type Page<T> = { items: T[]; page: number; pageCount: number };
 
+/** Highest page a URL may ask for; keeps the SQL offset a small safe integer. */
+export const MAX_PAGE = 10_000;
+
 /** Reads a 1-based page number from a query value; anything else means page 1. */
 export function parsePage(raw: string | undefined): number {
   const page = Number(raw);
-  return Number.isInteger(page) && page > 0 ? page : 1;
+  return Number.isInteger(page) && page > 0 && page <= MAX_PAGE ? page : 1;
 }
 
 /** Cuts one page out of a list. Rule: a page past the end shows the last page. */

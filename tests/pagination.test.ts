@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pageHref, paginate, parsePage } from "@/lib/pagination";
+import { MAX_PAGE, pageHref, paginate, parsePage } from "@/lib/pagination";
 
 test("parsePage reads a positive page number", () => {
   assert.equal(parsePage("3"), 3);
@@ -31,4 +31,8 @@ test("pageHref keeps the other query values and sets the page", () => {
 
 test("pageHref drops the page value for page 1", () => {
   assert.equal(pageHref("/search", { q: "acme", page: "4" }, 1), "/search?q=acme");
+});
+
+test("parsePage falls back to page 1 for a page number too large to query", () => {
+  assert.deepEqual([parsePage("1e20"), parsePage("99999999999999999999"), parsePage(String(MAX_PAGE + 1))], [1, 1, 1]);
 });
