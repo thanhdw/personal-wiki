@@ -88,3 +88,23 @@ export const sourcePagePeriods = pgTable("source_page_periods", {
   year: integer().notNull(),
   month: integer().notNull(),
 });
+
+export const articles = pgTable("articles", {
+  id: id(),
+  subjectId: integer().notNull().references(() => subjects.id, { onDelete: "cascade" }),
+  section: text().notNull(),
+  slug: text().notNull().unique(),
+  title: text().notNull(),
+  summary: text().notNull(),
+  bodyMd: text().notNull(),
+  periodFrom: integer(),
+  periodTo: integer(),
+  createdAt: createdAt(),
+  updatedAt: createdAt(),
+}, (t) => [index("articles_subject_id_idx").on(t.subjectId)]);
+
+export const articleEntries = pgTable("article_entries", {
+  articleId: integer().notNull().references(() => articles.id, { onDelete: "cascade" }),
+  entryId: integer().notNull().references(() => entries.id, { onDelete: "cascade" }),
+  position: integer().notNull(),
+}, (t) => [primaryKey({ columns: [t.articleId, t.entryId] }), index("article_entries_entry_id_idx").on(t.entryId)]);

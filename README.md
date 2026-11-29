@@ -23,6 +23,7 @@ Một gói nhập chứa toàn bộ một nguồn: nguồn, lĩnh vực, chủ t
 ```bash
 npm run kb:import -- bundles/my-notes.json --dry-run   # xem số mục sẽ thêm hoặc cập nhật
 npm run kb:import -- bundles/my-notes.json             # nhập thật
+npm run kb:import-articles -- bundles/my-notes/articles/ # nhập bài tổng hợp, mỗi file là mọi bài của một chủ thể
 npm run kb:schema                                      # xuất lại JSON schema của gói nhập
 ```
 
@@ -43,6 +44,7 @@ npm run build    # kiểm tra build và type
 | `/domains/<slug>` | Danh sách chủ thể, sắp theo số mục hoặc theo tên |
 | `/subjects/<slug>?tab=&page=` | Một chủ thể: tên gọi khác, địa điểm, các tab Review, Phỏng vấn, Nội dung (20 mục mỗi trang), chủ thể liên quan cùng lĩnh vực |
 | `/admin/imports` | Lịch sử các lần nhập: gói nhập, số mục mới, cập nhật, số chủ thể |
+| `/articles/<slug>` | Một bài tổng hợp: nội dung Markdown, link sang chủ thể khác, các đoạn gốc đã dùng |
 | `/api/search?q=` | JSON gợi ý cho ô tìm kiếm |
 
 ## Sao lưu và dựng lại
@@ -52,7 +54,7 @@ mkdir -p backup
 docker compose exec -T db pg_dump -U kb kb > backup/kb.sql
 ```
 
-Nếu mất database, chạy lại `db:migrate` rồi `kb:import` với gói mới nhất của từng nguồn.
+Nếu mất database, chạy lại `db:migrate`, `kb:import` với gói mới nhất của từng nguồn, rồi `kb:import-articles`.
 
 ## Lưu ý
 
