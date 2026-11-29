@@ -15,7 +15,7 @@ type EntryCardProps = {
 /** Shows one entry. Rule: an edited entry shows the edited text first and keeps the original one click away. */
 export function EntryCard({ batchLabel, periodYear, originalText, editedText, subject, section }: EntryCardProps) {
   return (
-    <Card size="sm">
+    <Card className="[--card-spacing:--spacing(5)]">
       <CardContent className="space-y-2">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {subject && (
@@ -28,7 +28,7 @@ export function EntryCard({ batchLabel, periodYear, originalText, editedText, su
           <span>{batchLabel}</span>
           {editedText && <Badge>{t("subject.edited")}</Badge>}
         </div>
-        <p className="whitespace-pre-line text-sm leading-relaxed">{editedText ?? originalText}</p>
+        <p className="whitespace-pre-line text-base leading-7">{editedText ?? originalText}</p>
         {editedText && (
           <details className="text-sm">
             <summary className="cursor-pointer text-muted-foreground">{t("subject.showOriginal")}</summary>

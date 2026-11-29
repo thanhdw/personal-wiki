@@ -1,7 +1,7 @@
-import { asc, count, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "@/db/client";
-import { domains, entries, subjectAliases, subjects } from "@/db/schema";
+import { domains, entries, importRuns, subjectAliases, subjects } from "@/db/schema";
 
 export type DomainSummary = { slug: string; name: string; parentSlug: string | null; subjectCount: number };
 export type SubjectSummary = { slug: string; name: string; type: string; status: string; entryCount: number };
@@ -102,4 +102,30 @@ export async function listYears(db: Db): Promise<number[]> {
     .where(sql`${entries.periodYear} IS NOT NULL`)
     .orderBy(desc(entries.periodYear));
   return rows.map((r) => r.year!);
+}
+
+export type RelatedSubject = { slug: string; name: string; entryCount: number };
+
+/** Subjects to read next. Rule: same domain, known name, at least one entry, most entries first. */
+export async function relatedSubjects(db: Db, slug: string, limit = 5): Promise<RelatedSubject[]> {
+  const currentDomain = db.select({ domainId: subjects.domainId }).from(subjects).where(eq(subjects.slug, slug));
+  const entryCount = count(entries.id);
+  return db
+    .select({ slug: subjects.slug, name: subjects.name, entryCount })
+    .from(subjects)
+    .innerJoin(entries, eq(entries.subjectId, subjects.id))
+    .where(and(inArray(subjects.domainId, currentDomain), ne(subjects.slug, slug), eq(subjects.status, "known")))
+    .groupBy(subjects.id)
+    .orderBy(desc(entryCount), asc(subjects.name))
+    .limit(limit);
+}
+
+export type ImportRunSummary = { id: number; bundleFile: string; startedAt: Date; stats: Record<string, number> | null };
+
+export async function listImportRuns(db: Db, limit = 50): Promise<ImportRunSummary[]> {
+  return db
+    .select({ id: importRuns.id, bundleFile: importRuns.bundleFile, startedAt: importRuns.startedAt, stats: importRuns.stats })
+    .from(importRuns)
+    .orderBy(desc(importRuns.startedAt), desc(importRuns.id))
+    .limit(limit);
 }

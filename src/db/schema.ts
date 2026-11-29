@@ -1,4 +1,4 @@
-import { index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 const id = () => integer().primaryKey().generatedAlwaysAsIdentity();
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
@@ -88,3 +88,37 @@ export const sourcePagePeriods = pgTable("source_page_periods", {
   year: integer().notNull(),
   month: integer().notNull(),
 });
+
+export const articles = pgTable("articles", {
+  id: id(),
+  subjectId: integer().notNull().references(() => subjects.id, { onDelete: "cascade" }),
+  section: text().notNull(),
+  slug: text().notNull().unique(),
+  title: text().notNull(),
+  summary: text().notNull(),
+  bodyMd: text().notNull(),
+  periodFrom: integer(),
+  periodTo: integer(),
+  createdAt: createdAt(),
+  updatedAt: createdAt(),
+}, (t) => [index("articles_subject_id_idx").on(t.subjectId)]);
+
+export const articleEntries = pgTable("article_entries", {
+  articleId: integer().notNull().references(() => articles.id, { onDelete: "cascade" }),
+  entryId: integer().notNull().references(() => entries.id, { onDelete: "cascade" }),
+  position: integer().notNull(),
+}, (t) => [primaryKey({ columns: [t.articleId, t.entryId] }), index("article_entries_entry_id_idx").on(t.entryId)]);
+
+export const salaryPoints = pgTable("salary_points", {
+  id: id(),
+  entryId: integer().notNull().references(() => entries.id, { onDelete: "cascade" }),
+  amountMin: numeric({ mode: "number" }).notNull(),
+  amountMax: numeric({ mode: "number" }),
+  currency: text().notNull(),
+  unit: text().notNull(),
+  gross: boolean(),
+  role: text(),
+  level: text(),
+  yearsExperience: numeric({ mode: "number" }),
+  year: integer(),
+}, (t) => [index("salary_points_entry_id_idx").on(t.entryId)]);

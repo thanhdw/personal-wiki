@@ -45,7 +45,18 @@ export async function searchSubjects(db: Db, q: string, limit = 10): Promise<Sub
 
 export const ENTRY_SEARCH_LIMIT = 50;
 
-export async function searchEntries(db: Db, q: string, filters: SearchFilters, limit = ENTRY_SEARCH_LIMIT): Promise<SearchHit[]> {
+export type PageWindow = { limit: number; offset: number };
+
+/**
+ * Finds entries by full text or by a subject named in the query.
+ * Rule: entries of a subject named in the query come first, then by text rank, then the most recent.
+ */
+export async function searchEntries(
+  db: Db,
+  q: string,
+  filters: SearchFilters,
+  { limit, offset }: PageWindow = { limit: ENTRY_SEARCH_LIMIT, offset: 0 },
+): Promise<SearchHit[]> {
   const query = q.trim();
   if (!query) return [];
   const rows = await db.execute<{
@@ -63,8 +74,9 @@ export async function searchEntries(db: Db, q: string, filters: SearchFilters, l
       ${filters.section ? sql`AND e.section = ${filters.section}` : sql``}
       ${filters.year ? sql`AND e.period_year = ${filters.year}` : sql``}
       ${filters.subjectType ? sql`AND s.type = ${filters.subjectType}` : sql``}
-    ORDER BY ts_rank(e.search_vector, q.ts) DESC, e.period_year DESC NULLS LAST, e.page_from DESC NULLS LAST
-    LIMIT ${limit}`);
+    ORDER BY (e.subject_id IN (SELECT subject_id FROM m)) DESC, ts_rank(e.search_vector, q.ts) DESC,
+      e.period_year DESC NULLS LAST, e.page_from DESC NULLS LAST, e.id
+    LIMIT ${limit} OFFSET ${offset}`);
   return rows.map((r) => ({
     entryId: r.id,
     subjectSlug: r.slug,

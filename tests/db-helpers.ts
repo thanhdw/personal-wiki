@@ -5,7 +5,7 @@ export const testDb = testConnection.db;
 const sql = testConnection.sql;
 
 export async function resetDatabase(): Promise<void> {
-  await sql`TRUNCATE entry_tags, tags, entries, source_page_periods, subject_aliases, subjects, domains, import_runs, sources RESTART IDENTITY CASCADE`;
+  await sql`TRUNCATE salary_points, article_entries, articles, entry_tags, tags, entries, source_page_periods, subject_aliases, subjects, domains, import_runs, sources RESTART IDENTITY CASCADE`;
 }
 
 export async function countRows(table: string): Promise<number> {
