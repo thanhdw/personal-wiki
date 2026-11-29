@@ -33,10 +33,10 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <Link href={`/domains/${subject.domain.slug}`} className="text-sm text-muted-foreground hover:underline">
+        <Link href={`/domains/${subject.domain.slug}`} className="text-sm text-primary hover:underline">
           {subject.domain.name}
         </Link>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">
+        <h1 className="flex flex-wrap items-center gap-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           {subject.name}
           {subject.status === "unidentified" && <Badge variant="outline">{t("status.unidentified")}</Badge>}
         </h1>
@@ -54,7 +54,7 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
       {!activeTab || !entryPage ? (
         <p className="text-muted-foreground">{t("subject.noEntries")}</p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <nav aria-label={t("subject.sections")} className="flex flex-wrap gap-1 border-b">
             {tabs.map((tab) => {
               const isActive = tab.section === activeTab.section;
@@ -64,11 +64,11 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
                   href={pageHref(path, { tab: tab.section === tabs[0].section ? "" : tab.section }, 1)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "-mb-px border-b-2 px-3 py-2 text-sm",
+                    "-mb-px border-b-2 px-3 py-2.5 text-sm",
                     isActive ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {t(`section.${tab.section}`)} ({tab.entries.length})
+                  {t(`section.${tab.section}`)} <span className="font-normal text-muted-foreground">{tab.entries.length}</span>
                 </Link>
               );
             })}

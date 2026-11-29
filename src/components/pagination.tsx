@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { t } from "@/lib/messages";
 import { pageHref } from "@/lib/pagination";
 
@@ -14,7 +15,7 @@ type PaginationProps = {
 
 export function Pagination({ path, params, page, hasNext, pageCount }: PaginationProps) {
   if (page === 1 && !hasNext) return null;
-  const linkClass = buttonVariants({ variant: "outline", size: "sm" });
+  const linkClass = cn(buttonVariants({ variant: "outline" }), "h-11 rounded-full px-5");
 
   return (
     <nav aria-label={t("pagination.label")} className="flex items-center justify-between gap-2">
