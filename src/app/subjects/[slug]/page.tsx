@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleCard } from "@/components/article-card";
 import { EntryCard } from "@/components/entry-card";
+import { SalaryChart } from "@/components/salary-chart";
+import { SalaryTable } from "@/components/salary-table";
 import { Pagination } from "@/components/pagination";
 import { Badge } from "@/components/ui/badge";
 import { db } from "@/db/client";
-import { listSubjectArticles } from "@/db/queries/articles";
+import { listSubjectArticles, listSubjectMonthlyVndSalaries } from "@/db/queries/articles";
 import { getSubject, relatedSubjects } from "@/db/queries/browse";
 import { t } from "@/lib/messages";
 import { pageHref, paginate, parsePage } from "@/lib/pagination";
@@ -20,10 +22,11 @@ const single = (value: string | string[] | undefined) => (Array.isArray(value) ?
 
 export default async function SubjectPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: SearchParams }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const [subject, related, articles] = await Promise.all([
+  const [subject, related, articles, salaries] = await Promise.all([
     getSubject(db, slug),
     relatedSubjects(db, slug),
     listSubjectArticles(db, slug),
+    listSubjectMonthlyVndSalaries(db, slug),
   ]);
   if (!subject) notFound();
 
@@ -62,6 +65,22 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
         <section className="space-y-4">
           <h2 className="text-xl font-semibold tracking-tight">{t("subject.articles")}</h2>
           {articles.map((a) => <ArticleCard key={a.slug} {...a} />)}
+        </section>
+      )}
+
+      {salaries.length > 0 && (
+        <section className="space-y-3">
+          <div className="space-y-1">
+            <h2 className="text-xl font-semibold tracking-tight">{t("salary.chartTitle")}</h2>
+            <p className="text-sm text-muted-foreground">{t("salary.chartNote")}</p>
+          </div>
+          <SalaryChart points={salaries} />
+          <details>
+            <summary className="cursor-pointer text-sm font-medium text-primary">{t("salary.showTable")}</summary>
+            <div className="mt-3">
+              <SalaryTable points={salaries} caption={t("salary.chartTitle")} />
+            </div>
+          </details>
         </section>
       )}
 

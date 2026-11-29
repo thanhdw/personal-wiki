@@ -1,6 +1,6 @@
-import { asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { articleEntries, articles, entries, subjects } from "@/db/schema";
+import { articleEntries, articles, entries, salaryPoints, subjects } from "@/db/schema";
 import type { SubjectEntry } from "./browse";
 
 export type ArticleSummary = {
@@ -17,7 +17,42 @@ export type ArticleDetail = Omit<ArticleSummary, "entryCount"> & {
   bodyMd: string;
   subject: { slug: string; name: string };
   entries: SubjectEntry[];
+  salaryPoints: SalaryPoint[];
 };
+
+export type SalaryPoint = {
+  id: number;
+  amountMin: number;
+  amountMax: number | null;
+  currency: string;
+  unit: string;
+  gross: boolean | null;
+  role: string | null;
+  level: string | null;
+  yearsExperience: number | null;
+  year: number | null;
+};
+
+const salaryFields = {
+  id: salaryPoints.id,
+  amountMin: salaryPoints.amountMin,
+  amountMax: salaryPoints.amountMax,
+  currency: salaryPoints.currency,
+  unit: salaryPoints.unit,
+  gross: salaryPoints.gross,
+  role: salaryPoints.role,
+  level: salaryPoints.level,
+  yearsExperience: salaryPoints.yearsExperience,
+  // Why: a point the post did not date follows its entry's year, also after the entry is re-imported.
+  year: sql<number | null>`coalesce(${salaryPoints.year}, ${entries.periodYear})`.as("year"),
+};
+
+const salaryOrder = [
+  sql`coalesce(${salaryPoints.year}, ${entries.periodYear}) DESC NULLS LAST`,
+  asc(salaryPoints.currency),
+  asc(salaryPoints.unit),
+  asc(salaryPoints.amountMin),
+];
 
 const summaryFields = {
   slug: articles.slug,
@@ -47,7 +82,7 @@ export async function getArticle(db: Db, slug: string): Promise<ArticleDetail | 
     .innerJoin(subjects, eq(subjects.id, articles.subjectId))
     .where(eq(articles.slug, slug));
   if (!article) return null;
-  const entryRows = await db
+  const [entryRows, pointRows] = await Promise.all([db
     .select({
       id: entries.id,
       section: entries.section,
@@ -61,7 +96,14 @@ export async function getArticle(db: Db, slug: string): Promise<ArticleDetail | 
     .from(articleEntries)
     .innerJoin(entries, eq(entries.id, articleEntries.entryId))
     .where(eq(articleEntries.articleId, article.id))
-    .orderBy(asc(articleEntries.position));
+    .orderBy(asc(articleEntries.position)),
+  db
+    .select(salaryFields)
+    .from(articleEntries)
+    .innerJoin(salaryPoints, eq(salaryPoints.entryId, articleEntries.entryId))
+    .innerJoin(entries, eq(entries.id, salaryPoints.entryId))
+    .where(eq(articleEntries.articleId, article.id))
+    .orderBy(...salaryOrder)]);
   return {
     slug: article.slug,
     section: article.section,
@@ -72,5 +114,17 @@ export async function getArticle(db: Db, slug: string): Promise<ArticleDetail | 
     bodyMd: article.bodyMd,
     subject: { slug: article.subjectSlug, name: article.subjectName },
     entries: entryRows,
+    salaryPoints: pointRows,
   };
+}
+
+/** Monthly VND salary points of a subject, for its chart; other currencies and units stay in the article tables. */
+export async function listSubjectMonthlyVndSalaries(db: Db, subjectSlug: string): Promise<SalaryPoint[]> {
+  return db
+    .select(salaryFields)
+    .from(salaryPoints)
+    .innerJoin(entries, eq(entries.id, salaryPoints.entryId))
+    .innerJoin(subjects, eq(subjects.id, entries.subjectId))
+    .where(and(eq(subjects.slug, subjectSlug), eq(salaryPoints.currency, "VND"), eq(salaryPoints.unit, "month")))
+    .orderBy(...salaryOrder);
 }

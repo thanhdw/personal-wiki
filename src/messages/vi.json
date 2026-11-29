@@ -61,5 +61,22 @@
   "pagination.label": "Phân trang",
   "pagination.previous": "Trang trước",
   "pagination.next": "Trang sau",
-  "pagination.page": "Trang"
+  "pagination.page": "Trang",
+  "salary.million": "triệu",
+  "salary.per.month": "/tháng",
+  "salary.per.year": "/năm",
+  "salary.gross": "gross",
+  "salary.net": "net",
+  "salary.tableTitle": "Mức lương trong các đoạn gốc",
+  "salary.year": "Năm",
+  "salary.amount": "Mức",
+  "salary.grossNet": "Gross/net",
+  "salary.role": "Vị trí",
+  "salary.level": "Level",
+  "salary.experience": "Kinh nghiệm (năm)",
+  "salary.chartTitle": "Mức lương VND theo tháng",
+  "salary.chartNote": "Mỗi chấm là một mức được nhắc trong đoạn gốc, vạch dọc là một khoảng. Mức theo năm và USD nằm trong bảng của từng bài.",
+  "salary.chartAxis": "triệu/tháng",
+  "salary.chartSummary": "mức lương VND theo tháng, giai đoạn",
+  "salary.showTable": "Xem dạng bảng"
 }

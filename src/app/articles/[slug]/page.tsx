@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/article-body";
 import { EntryCard } from "@/components/entry-card";
+import { SalaryTable } from "@/components/salary-table";
 import { db } from "@/db/client";
 import { getArticle } from "@/db/queries/articles";
 import { t } from "@/lib/messages";
@@ -40,6 +41,8 @@ export default async function ArticlePage({ params }: { params: Params }) {
       <div className="border-t pt-2">
         <ArticleBody markdown={article.bodyMd} />
       </div>
+
+      {article.salaryPoints.length > 0 && <SalaryTable points={article.salaryPoints} caption={t("salary.tableTitle")} />}
 
       <details className="rounded-xl border bg-card p-4">
         <summary className="cursor-pointer font-medium">
