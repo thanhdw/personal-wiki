@@ -21,7 +21,8 @@ class DryRunRollback extends Error {}
 /**
  * Upserts a bundle into the database in one transaction.
  * Flow: source → domains → subjects + aliases → page periods → entries by content hash → tags → drop empty subjects.
- * Rule: original_text is only written on insert; dry run rolls back and still returns the stats.
+ * Rule: original_text is only written on insert; edited_text and edit_note in old bundles are ignored, since cleaning lives in the curated layer.
+ * Dry run rolls back and still returns the stats.
  */
 export async function importBundle(db: Db, bundle: Bundle, options: ImportOptions): Promise<ImportStats> {
   let stats: ImportStats | undefined;
@@ -120,8 +121,6 @@ async function upsertEntries(tx: Tx, bundle: Bundle, sourceId: number, subjectId
         section: entry.section,
         kind: entry.kind,
         originalText: entry.original_text,
-        editedText: entry.edited_text,
-        editNote: entry.edit_note,
         batchLabel: entry.batch_label,
         pageFrom: entry.page_from,
         pageTo: entry.page_to,
@@ -136,8 +135,6 @@ async function upsertEntries(tx: Tx, bundle: Bundle, sourceId: number, subjectId
         set: {
           subjectId: sql`excluded.subject_id`,
           kind: sql`excluded.kind`,
-          editedText: sql`coalesce(excluded.edited_text, ${entries.editedText})`,
-          editNote: sql`coalesce(excluded.edit_note, ${entries.editNote})`,
           periodYear: sql`coalesce(excluded.period_year, ${entries.periodYear})`,
           location: sql`coalesce(excluded.location, ${entries.location})`,
           updatedAt: sql`now()`,

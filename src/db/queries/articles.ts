@@ -91,7 +91,6 @@ export async function getArticle(db: Db, slug: string): Promise<ArticleDetail | 
       periodYear: entries.periodYear,
       location: entries.location,
       originalText: entries.originalText,
-      editedText: entries.editedText,
     })
     .from(articleEntries)
     .innerJoin(entries, eq(entries.id, articleEntries.entryId))

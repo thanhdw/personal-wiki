@@ -13,7 +13,8 @@
     "test": "node --import tsx --import ./tests/setup.ts --test --test-concurrency=1 \"tests/**/*.test.ts\"",
     "kb:import": "tsx scripts/import.ts",
     "kb:schema": "tsx scripts/export-schema.ts",
-    "kb:import-articles": "tsx scripts/import-articles.ts"
+    "kb:import-articles": "tsx scripts/import-articles.ts",
+    "kb:pending": "tsx scripts/pending.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

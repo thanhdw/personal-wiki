@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { createDb } from "../src/db/client";
 import { articleBundleSchema } from "../src/import/article-bundle-schema";
 import { importArticles } from "../src/import/import-articles";
@@ -20,7 +20,7 @@ async function main() {
   try {
     for (const file of listFiles(target)) {
       const bundle = articleBundleSchema.parse(JSON.parse(readFileSync(file, "utf8")));
-      const stats = await importArticles(db, bundle, { dryRun });
+      const stats = await importArticles(db, bundle, { dryRun, articleFile: basename(file) });
       console.log(`${dryRun ? "Dry run (nothing written)" : "Imported"}: ${file}`);
       console.table(stats);
     }

@@ -13,7 +13,6 @@ export type SubjectEntry = {
   periodYear: number | null;
   location: string | null;
   originalText: string;
-  editedText: string | null;
 };
 export type SubjectDetail = {
   slug: string;
@@ -34,7 +33,6 @@ const entryFields = {
   periodYear: entries.periodYear,
   location: entries.location,
   originalText: entries.originalText,
-  editedText: entries.editedText,
 };
 
 export async function listDomains(db: Db): Promise<DomainSummary[]> {

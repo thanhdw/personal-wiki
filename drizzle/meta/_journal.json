@@ -5,36 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1795707476885,
-      "tag": "0000_init",
+      "when": 1796227355672,
+      "tag": "0000_layered",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1795707480824,
+      "when": 1796227359966,
       "tag": "0001_search",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1795708563838,
-      "tag": "0002_fk_indexes",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1795959461303,
-      "tag": "0003_articles",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1795960136041,
-      "tag": "0004_salary_points",
       "breakpoints": true
     }
   ]

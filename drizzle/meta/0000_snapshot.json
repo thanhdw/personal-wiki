@@ -1,12 +1,305 @@
 {
-  "id": "452b9e50-13ad-4924-ba5b-b6a2ce4d02a2",
+  "id": "e38f6043-c8b0-4593-a6f7-8b74a7873a70",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.domains": {
+    "curated.article_entries": {
+      "name": "article_entries",
+      "schema": "curated",
+      "columns": {
+        "article_id": {
+          "name": "article_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entry_id": {
+          "name": "entry_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "article_entries_entry_id_idx": {
+          "name": "article_entries_entry_id_idx",
+          "columns": [
+            {
+              "expression": "entry_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "article_entries_article_id_articles_id_fk": {
+          "name": "article_entries_article_id_articles_id_fk",
+          "tableFrom": "article_entries",
+          "tableTo": "articles",
+          "schemaTo": "curated",
+          "columnsFrom": [
+            "article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "article_entries_entry_id_entries_id_fk": {
+          "name": "article_entries_entry_id_entries_id_fk",
+          "tableFrom": "article_entries",
+          "tableTo": "entries",
+          "schemaTo": "raw",
+          "columnsFrom": [
+            "entry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "article_entries_article_id_entry_id_pk": {
+          "name": "article_entries_article_id_entry_id_pk",
+          "columns": [
+            "article_id",
+            "entry_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "curated.article_tags": {
+      "name": "article_tags",
+      "schema": "curated",
+      "columns": {
+        "article_id": {
+          "name": "article_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tag_id": {
+          "name": "tag_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "article_tags_tag_id_idx": {
+          "name": "article_tags_tag_id_idx",
+          "columns": [
+            {
+              "expression": "tag_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "article_tags_article_id_articles_id_fk": {
+          "name": "article_tags_article_id_articles_id_fk",
+          "tableFrom": "article_tags",
+          "tableTo": "articles",
+          "schemaTo": "curated",
+          "columnsFrom": [
+            "article_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "article_tags_tag_id_tags_id_fk": {
+          "name": "article_tags_tag_id_tags_id_fk",
+          "tableFrom": "article_tags",
+          "tableTo": "tags",
+          "schemaTo": "dim",
+          "columnsFrom": [
+            "tag_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "article_tags_article_id_tag_id_pk": {
+          "name": "article_tags_article_id_tag_id_pk",
+          "columns": [
+            "article_id",
+            "tag_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "curated.articles": {
+      "name": "articles",
+      "schema": "curated",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "articles_id_seq",
+            "schema": "curated",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "section": {
+          "name": "section",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body_md": {
+          "name": "body_md",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "period_from": {
+          "name": "period_from",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "period_to": {
+          "name": "period_to",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "articles_subject_id_idx": {
+          "name": "articles_subject_id_idx",
+          "columns": [
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "articles_subject_id_subjects_id_fk": {
+          "name": "articles_subject_id_subjects_id_fk",
+          "tableFrom": "articles",
+          "tableTo": "subjects",
+          "schemaTo": "dim",
+          "columnsFrom": [
+            "subject_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "articles_slug_unique": {
+          "name": "articles_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "dim.domains": {
       "name": "domains",
-      "schema": "",
+      "schema": "dim",
       "columns": {
         "id": {
           "name": "id",
@@ -16,7 +309,7 @@
           "identity": {
             "type": "always",
             "name": "domains_id_seq",
-            "schema": "public",
+            "schema": "dim",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -67,9 +360,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.entries": {
+    "raw.entries": {
       "name": "entries",
-      "schema": "",
+      "schema": "raw",
       "columns": {
         "id": {
           "name": "id",
@@ -79,7 +372,7 @@
           "identity": {
             "type": "always",
             "name": "entries_id_seq",
-            "schema": "public",
+            "schema": "raw",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -118,18 +411,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "edited_text": {
-          "name": "edited_text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "edit_note": {
-          "name": "edit_note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "batch_label": {
           "name": "batch_label",
           "type": "text",
@@ -166,13 +447,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'raw'"
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -203,6 +477,36 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "entries_subject_id_idx": {
+          "name": "entries_subject_id_idx",
+          "columns": [
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "entries_source_id_idx": {
+          "name": "entries_source_id_idx",
+          "columns": [
+            {
+              "expression": "source_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -210,6 +514,7 @@
           "name": "entries_subject_id_subjects_id_fk",
           "tableFrom": "entries",
           "tableTo": "subjects",
+          "schemaTo": "dim",
           "columnsFrom": [
             "subject_id"
           ],
@@ -223,6 +528,7 @@
           "name": "entries_source_id_sources_id_fk",
           "tableFrom": "entries",
           "tableTo": "sources",
+          "schemaTo": "raw",
           "columnsFrom": [
             "source_id"
           ],
@@ -239,9 +545,93 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.entry_tags": {
+    "curated.entry_reviews": {
+      "name": "entry_reviews",
+      "schema": "curated",
+      "columns": {
+        "entry_id": {
+          "name": "entry_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "review_run_id": {
+          "name": "review_run_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "entry_reviews_review_run_id_idx": {
+          "name": "entry_reviews_review_run_id_idx",
+          "columns": [
+            {
+              "expression": "review_run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "entry_reviews_entry_id_entries_id_fk": {
+          "name": "entry_reviews_entry_id_entries_id_fk",
+          "tableFrom": "entry_reviews",
+          "tableTo": "entries",
+          "schemaTo": "raw",
+          "columnsFrom": [
+            "entry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "entry_reviews_review_run_id_review_runs_id_fk": {
+          "name": "entry_reviews_review_run_id_review_runs_id_fk",
+          "tableFrom": "entry_reviews",
+          "tableTo": "review_runs",
+          "schemaTo": "curated",
+          "columnsFrom": [
+            "review_run_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "entry_reviews_entry_id_review_run_id_pk": {
+          "name": "entry_reviews_entry_id_review_run_id_pk",
+          "columns": [
+            "entry_id",
+            "review_run_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "raw.entry_tags": {
       "name": "entry_tags",
-      "schema": "",
+      "schema": "raw",
       "columns": {
         "entry_id": {
           "name": "entry_id",
@@ -262,6 +652,7 @@
           "name": "entry_tags_entry_id_entries_id_fk",
           "tableFrom": "entry_tags",
           "tableTo": "entries",
+          "schemaTo": "raw",
           "columnsFrom": [
             "entry_id"
           ],
@@ -275,6 +666,7 @@
           "name": "entry_tags_tag_id_tags_id_fk",
           "tableFrom": "entry_tags",
           "tableTo": "tags",
+          "schemaTo": "dim",
           "columnsFrom": [
             "tag_id"
           ],
@@ -299,9 +691,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.import_runs": {
+    "raw.import_runs": {
       "name": "import_runs",
-      "schema": "",
+      "schema": "raw",
       "columns": {
         "id": {
           "name": "id",
@@ -311,7 +703,7 @@
           "identity": {
             "type": "always",
             "name": "import_runs_id_seq",
-            "schema": "public",
+            "schema": "raw",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -348,9 +740,210 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.source_page_periods": {
+    "curated.review_runs": {
+      "name": "review_runs",
+      "schema": "curated",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "review_runs_id_seq",
+            "schema": "curated",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "article_file": {
+          "name": "article_file",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "review_runs_subject_id_idx": {
+          "name": "review_runs_subject_id_idx",
+          "columns": [
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "review_runs_subject_id_subjects_id_fk": {
+          "name": "review_runs_subject_id_subjects_id_fk",
+          "tableFrom": "review_runs",
+          "tableTo": "subjects",
+          "schemaTo": "dim",
+          "columnsFrom": [
+            "subject_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "curated.salary_points": {
+      "name": "salary_points",
+      "schema": "curated",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "salary_points_id_seq",
+            "schema": "curated",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "entry_id": {
+          "name": "entry_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_min": {
+          "name": "amount_min",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_max": {
+          "name": "amount_max",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unit": {
+          "name": "unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gross": {
+          "name": "gross",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "level": {
+          "name": "level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "years_experience": {
+          "name": "years_experience",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "salary_points_entry_id_idx": {
+          "name": "salary_points_entry_id_idx",
+          "columns": [
+            {
+              "expression": "entry_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "salary_points_entry_id_entries_id_fk": {
+          "name": "salary_points_entry_id_entries_id_fk",
+          "tableFrom": "salary_points",
+          "tableTo": "entries",
+          "schemaTo": "raw",
+          "columnsFrom": [
+            "entry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "raw.source_page_periods": {
       "name": "source_page_periods",
-      "schema": "",
+      "schema": "raw",
       "columns": {
         "id": {
           "name": "id",
@@ -360,7 +953,7 @@
           "identity": {
             "type": "always",
             "name": "source_page_periods_id_seq",
-            "schema": "public",
+            "schema": "raw",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -406,6 +999,7 @@
           "name": "source_page_periods_source_id_sources_id_fk",
           "tableFrom": "source_page_periods",
           "tableTo": "sources",
+          "schemaTo": "raw",
           "columnsFrom": [
             "source_id"
           ],
@@ -422,9 +1016,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.sources": {
+    "raw.sources": {
       "name": "sources",
-      "schema": "",
+      "schema": "raw",
       "columns": {
         "id": {
           "name": "id",
@@ -434,7 +1028,7 @@
           "identity": {
             "type": "always",
             "name": "sources_id_seq",
-            "schema": "public",
+            "schema": "raw",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -503,9 +1097,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.subject_aliases": {
+    "dim.subject_aliases": {
       "name": "subject_aliases",
-      "schema": "",
+      "schema": "dim",
       "columns": {
         "id": {
           "name": "id",
@@ -515,7 +1109,7 @@
           "identity": {
             "type": "always",
             "name": "subject_aliases_id_seq",
-            "schema": "public",
+            "schema": "dim",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -544,12 +1138,29 @@
           "default": "'import'"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "subject_aliases_subject_id_idx": {
+          "name": "subject_aliases_subject_id_idx",
+          "columns": [
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "subject_aliases_subject_id_subjects_id_fk": {
           "name": "subject_aliases_subject_id_subjects_id_fk",
           "tableFrom": "subject_aliases",
           "tableTo": "subjects",
+          "schemaTo": "dim",
           "columnsFrom": [
             "subject_id"
           ],
@@ -574,9 +1185,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.subjects": {
+    "dim.subjects": {
       "name": "subjects",
-      "schema": "",
+      "schema": "dim",
       "columns": {
         "id": {
           "name": "id",
@@ -586,7 +1197,7 @@
           "identity": {
             "type": "always",
             "name": "subjects_id_seq",
-            "schema": "public",
+            "schema": "dim",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -633,12 +1244,29 @@
           "default": "'known'"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "subjects_domain_id_idx": {
+          "name": "subjects_domain_id_idx",
+          "columns": [
+            {
+              "expression": "domain_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "subjects_domain_id_domains_id_fk": {
           "name": "subjects_domain_id_domains_id_fk",
           "tableFrom": "subjects",
           "tableTo": "domains",
+          "schemaTo": "dim",
           "columnsFrom": [
             "domain_id"
           ],
@@ -663,9 +1291,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.tags": {
+    "dim.tags": {
       "name": "tags",
-      "schema": "",
+      "schema": "dim",
       "columns": {
         "id": {
           "name": "id",
@@ -675,7 +1303,7 @@
           "identity": {
             "type": "always",
             "name": "tags_id_seq",
-            "schema": "public",
+            "schema": "dim",
             "increment": "1",
             "startWith": "1",
             "minValue": "1",
@@ -709,7 +1337,11 @@
     }
   },
   "enums": {},
-  "schemas": {},
+  "schemas": {
+    "curated": "curated",
+    "dim": "dim",
+    "raw": "raw"
+  },
   "sequences": {},
   "roles": {},
   "policies": {},

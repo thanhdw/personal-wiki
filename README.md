@@ -27,7 +27,12 @@ npm run kb:import-articles -- bundles/my-notes/articles/ # nhập bài tổng h�
 npm run kb:schema                                      # xuất lại JSON schema của gói nhập
 ```
 
-`original_text` chỉ được ghi một lần, lúc thêm mục. Các lần nhập sau chỉ cập nhật `edited_text`, `edit_note`, năm và chủ thể.
+Database chia ba schema: `dim` (lĩnh vực, chủ thể, tag dùng chung), `raw` (mục gốc, chỉ thêm) và `curated` (bài tổng hợp, mức lương, lần làm sạch). `original_text` chỉ được ghi một lần, lúc thêm mục; các lần nhập sau chỉ cập nhật năm, nơi chốn và chủ thể.
+
+```bash
+npm run kb:pending                          # chủ thể còn mục chưa làm sạch
+npm run kb:pending -- --subject <slug>      # các mục chưa làm sạch của một chủ thể
+```
 
 ## Chạy ứng dụng
 
@@ -55,6 +60,8 @@ docker compose exec -T db pg_dump -U kb kb > backup/kb.sql
 ```
 
 Nếu mất database, chạy lại `db:migrate`, `kb:import` với gói mới nhất của từng nguồn, rồi `kb:import-articles`.
+
+Migration được gộp lại khi chuyển sang ba schema `dim`/`raw`/`curated`, nên database tạo trước thay đổi này không nâng cấp được bằng `db:migrate`: xoá volume (`docker compose down -v`), chạy `db:up`, `db:migrate`, `db:migrate:test`, rồi nhập lại như trên.
 
 ## Lưu ý
 
