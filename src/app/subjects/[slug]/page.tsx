@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { db } from "@/db/client";
 import { listSubjectArticles, listSubjectMonthlyVndSalaries } from "@/db/queries/articles";
 import { getSubject, relatedSubjects } from "@/db/queries/browse";
+import { countPendingEntries } from "@/db/queries/reviews";
 import { t } from "@/lib/messages";
 import { pageHref, paginate, parsePage } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
@@ -22,11 +23,12 @@ const single = (value: string | string[] | undefined) => (Array.isArray(value) ?
 
 export default async function SubjectPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: SearchParams }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const [subject, related, articles, salaries] = await Promise.all([
+  const [subject, related, articles, salaries, pendingCount] = await Promise.all([
     getSubject(db, slug),
     relatedSubjects(db, slug),
     listSubjectArticles(db, slug),
     listSubjectMonthlyVndSalaries(db, slug),
+    countPendingEntries(db, slug),
   ]);
   if (!subject) notFound();
 
@@ -56,7 +58,7 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
         {locations.length > 0 && (
           <p className="whitespace-pre-line text-sm">
             <span className="font-medium">{t("subject.locations")}: </span>
-            {locations.map((e) => e.editedText ?? e.originalText).join(" · ")}
+            {locations.map((e) => e.originalText).join(" · ")}
           </p>
         )}
       </div>
@@ -85,7 +87,12 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
       )}
 
       {articles.length > 0 && activeTab && (
-        <h2 className="pt-4 text-xl font-semibold tracking-tight">{t("subject.sourceEntries")}</h2>
+        <div className="flex flex-wrap items-baseline gap-x-3 pt-4">
+          <h2 className="text-xl font-semibold tracking-tight">{t("subject.sourceEntries")}</h2>
+          {pendingCount > 0 && (
+            <span className="text-sm text-muted-foreground">{pendingCount} {t("subject.pendingEntries")}</span>
+          )}
+        </div>
       )}
       {!activeTab || !entryPage ? (
         <p className="text-muted-foreground">{t("subject.noEntries")}</p>

@@ -262,8 +262,6 @@
           "page_from",
           "page_to",
           "original_text",
-          "edited_text",
-          "edit_note",
           "period_year",
           "location",
           "tags"

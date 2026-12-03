@@ -11,8 +11,9 @@ const entrySchema = z.object({
   page_from: z.number().int().nullable(),
   page_to: z.number().int().nullable(),
   original_text: z.string().min(1),
-  edited_text: z.string().nullable(),
-  edit_note: z.string().nullable(),
+  /** Ignored on import; kept optional so older bundles still parse. */
+  edited_text: z.string().nullable().optional(),
+  edit_note: z.string().nullable().optional(),
   period_year: z.number().int().nullable(),
   location: z.string().nullable(),
   tags: z.array(z.string()),

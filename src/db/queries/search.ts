@@ -23,9 +23,9 @@ const WORD_SIMILARITY = 0.6;
 const matchingSubjectIds = (q: SQL) => sql`
   SELECT n.subject_id, max(greatest(similarity(n.norm, ${q}), word_similarity(n.norm, ${q}))) AS score
   FROM (
-    SELECT id AS subject_id, immutable_unaccent(lower(name)) AS norm FROM subjects
+    SELECT id AS subject_id, immutable_unaccent(lower(name)) AS norm FROM dim.subjects
     UNION ALL
-    SELECT subject_id, immutable_unaccent(lower(alias)) FROM subject_aliases
+    SELECT subject_id, immutable_unaccent(lower(alias)) FROM dim.subject_aliases
   ) n
   WHERE similarity(n.norm, ${q}) > ${NAME_SIMILARITY} OR word_similarity(n.norm, ${q}) > ${WORD_SIMILARITY}
   GROUP BY n.subject_id`;
@@ -36,8 +36,8 @@ export async function searchSubjects(db: Db, q: string, limit = 10): Promise<Sub
   const rows = await db.execute<{ slug: string; name: string; type: string; entry_count: number }>(sql`
     WITH q AS (SELECT immutable_unaccent(lower(${query})) AS v),
     m AS (${matchingSubjectIds(sql`(SELECT v FROM q)`)})
-    SELECT s.slug, s.name, s.type, (SELECT count(*)::int FROM entries e WHERE e.subject_id = s.id) AS entry_count
-    FROM m JOIN subjects s ON s.id = m.subject_id
+    SELECT s.slug, s.name, s.type, (SELECT count(*)::int FROM raw.entries e WHERE e.subject_id = s.id) AS entry_count
+    FROM m JOIN dim.subjects s ON s.id = m.subject_id
     ORDER BY m.score DESC, s.name
     LIMIT ${limit}`);
   return rows.map((r) => ({ slug: r.slug, name: r.name, type: r.type, entryCount: r.entry_count }));
@@ -64,10 +64,10 @@ export async function searchEntries(
   }>(sql`
     WITH q AS (SELECT immutable_unaccent(lower(${query})) AS v, plainto_tsquery('simple', immutable_unaccent(lower(${query}))) AS ts),
     m AS (${matchingSubjectIds(sql`(SELECT v FROM q)`)})
-    SELECT e.id, s.slug, s.name, e.section, e.period_year, e.batch_label, coalesce(e.edited_text, e.original_text) AS text
-    FROM entries e
-    JOIN subjects s ON s.id = e.subject_id
-    JOIN domains d ON d.id = s.domain_id
+    SELECT e.id, s.slug, s.name, e.section, e.period_year, e.batch_label, e.original_text AS text
+    FROM raw.entries e
+    JOIN dim.subjects s ON s.id = e.subject_id
+    JOIN dim.domains d ON d.id = s.domain_id
     CROSS JOIN q
     WHERE (e.search_vector @@ q.ts OR e.subject_id IN (SELECT subject_id FROM m))
       ${filters.domain ? sql`AND d.slug = ${filters.domain}` : sql``}
