@@ -25,4 +25,4 @@ Viết trong `body_md` của file bài, rồi nhập lại bằng `npm run kb:im
 - Một dòng bắt đầu bằng `$$` mà không có `$$` đóng sẽ biến phần còn lại của bài thành công thức.
 
 ## Lịch sử
-- 2026-12-05 · chưa commit · thêm sơ đồ Mermaid, công thức KaTeX, hộp lưu ý
+- 2026-12-05 · b6fb902 · thêm sơ đồ Mermaid, công thức KaTeX, hộp lưu ý
