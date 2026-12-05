@@ -131,3 +131,8 @@
     @apply font-sans;
   }
 }
+/* Why: long display formulas scroll inside their own box instead of widening the article on phones. */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
